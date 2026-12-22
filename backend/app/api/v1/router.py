@@ -3,7 +3,9 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     catalog_items,
     categories,
+    customers,
     health,
+    salesmen,
     units,
 )
 
@@ -13,3 +15,5 @@ api_router.include_router(health.router)
 api_router.include_router(categories.router)
 api_router.include_router(units.router)
 api_router.include_router(catalog_items.router)
+api_router.include_router(customers.router)
+api_router.include_router(salesmen.router)
