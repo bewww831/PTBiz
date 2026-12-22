@@ -19,6 +19,8 @@ import ProductsPage from "@/features/products/ProductsPage";
 import { navigation } from "@/config/navigation";
 import CatalogueSettingsPage from "@/features/settings/CatalogueSettingsPage";
 import ServicesPage from "@/features/services/ServicesPage";
+import CustomersPage from "@/features/customers/CustomersPage";
+import SalesmenPage from "@/features/salesmen/SalesmenPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,7 +39,9 @@ const moduleRoutes = navigation
       item.path !== "/" &&
       item.path !== "/products" &&
       item.path !== "/settings" &&
-      item.path !== "/services",
+      item.path !== "/services"&&
+      item.path !== "/customers" &&
+      item.path !== "/salesmen",
   );
 
 export default function App() {
@@ -65,6 +69,9 @@ export default function App() {
   path="services"
   element={<ServicesPage />}
 />
+
+<Route path="customers" element={<CustomersPage />} />
+<Route path="salesmen" element={<SalesmenPage />} />
 
             {moduleRoutes.map((item) => (
               <Route
