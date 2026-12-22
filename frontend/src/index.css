@@ -1,1 +1,28 @@
+/* PTBiz global styles */
 @import "tailwindcss";
+
+:root {
+  font-family: Inter, "Noto Sans Thai", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+::selection {
+  background: #45b8ac33;
+  color: #163653;
+}

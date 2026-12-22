@@ -1,31 +1,66 @@
-import { Building2 } from 'lucide-react'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom"
 
-function App() {
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query"
+
+import AppLayout from "@/components/layout/AppLayout"
+import DashboardPage from "@/features/dashboard/DashboardPage"
+import PlaceholderPage from "@/components/shared/PlaceholderPage"
+import NotFoundPage from "@/components/shared/NotFoundPage"
+
+import { navigation } from "@/config/navigation"
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+})
+
+const moduleRoutes = navigation
+  .flatMap((group) => group.items)
+  .filter((item) => item.path !== "/")
+
+export default function App() {
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center">
-      <div className="rounded-2xl bg-white p-10 shadow-sm text-center">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-xl bg-[#163653] text-white">
-          <Building2 size={32} />
-        </div>
+    <QueryClientProvider client={queryClient}>
 
-        <h1 className="text-4xl font-bold text-[#163653]">
-          PT<span className="text-[#45B8AC]">Biz</span>
-        </h1>
+      <BrowserRouter>
+        <Routes>
 
-        <p className="mt-3 text-slate-500">
-          Business Management System
-        </p>
+          <Route element={<AppLayout />}>
 
-        <div className="mt-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Frontend successfully initialised
-        </div>
+            {/* Dashboard */}
+            <Route index element={<DashboardPage />} />
 
-        <p className="mt-5 text-xs text-slate-400">
-          Version 1.0.0 — Development
-        </p>
-      </div>
-    </main>
+            {/* Business modules */}
+            {moduleRoutes.map((item) => (
+              <Route
+                key={item.path}
+                path={item.path}
+                element={
+                  <PlaceholderPage title={item.title} />
+                }
+              />
+            ))}
+
+            {/* Invalid URLs */}
+            <Route path="*" element={<NotFoundPage />} />
+
+          </Route>
+
+        </Routes>
+      </BrowserRouter>
+
+    </QueryClientProvider>
   )
 }
-
-export default App
