@@ -16,6 +16,7 @@ import {
 
 import PageHeader from "@/components/shared/PageHeader"
 import MetricCard from "@/components/shared/MetricCard"
+import SystemStatus from "./SystemStatus";
 
 const metrics = [
   {
@@ -111,7 +112,7 @@ export default function DashboardPage() {
         </Card>
 
       </div>
-
+      <SystemStatus />
     </div>
   )
 }
