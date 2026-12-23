@@ -9,6 +9,7 @@ import { getInvoice, getInvoices } from "@/services/invoice.service";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { InvoiceFull, InvoiceStatus } from "@/types/invoice";
 import InvoicePdfActions from "./InvoicePdfActions";
+import InvoiceReturnPanel from "@/features/returns/InvoiceReturnPanel";
 
 const PAGE_SIZE = 25;
 const panel = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5";
@@ -231,6 +232,7 @@ export default function InvoicesPage() {
         ) : detail.data ? (
           <>
             <InvoicePdfActions key={detail.data.id} invoiceId={detail.data.id} invoiceNumber={detail.data.invoice_number} />
+            <InvoiceReturnPanel invoiceId={detail.data.id} />
             <InvoiceDetails invoice={detail.data} />
           </>
         ) : <p className={panel}>Loading invoice...</p>}

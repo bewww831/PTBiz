@@ -9,6 +9,7 @@ from app.models.sales import (
     SalesOrder,
     SalesOrderItem,
 )
+from app.models.sales_return import SalesReturn, SalesReturnItem
 from app.models.salesman import Salesman
 from app.models.unit import Unit
 
@@ -24,4 +25,6 @@ __all__ = [
     "Salesman",
     "Unit",
     "DocumentSequence",
+    "SalesReturn",
+    "SalesReturnItem",
 ]

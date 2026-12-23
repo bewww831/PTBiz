@@ -9,7 +9,7 @@ from app.models.document_sequence import DocumentSequence
 
 def next_document_number(db: Session, document_type: str, document_date: date) -> str:
     """Allocate a number inside the caller's transaction. Never commit here."""
-    if document_type not in {"INV", "BILL", "CN"}:
+    if document_type not in {"INV", "BILL", "CN", "RET"}:
         raise ValueError("Unsupported document type")
     period = f"{document_date.year:04d}{document_date.month:02d}"
     dialect = db.get_bind().dialect.name
