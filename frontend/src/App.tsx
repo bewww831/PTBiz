@@ -23,6 +23,7 @@ import CustomersPage from "@/features/customers/CustomersPage";
 import SalesmenPage from "@/features/salesmen/SalesmenPage";
 import OrdersPage from "@/features/orders/OrdersPage";
 import InvoicesPage from "@/features/invoices/InvoicesPage";
+import ReturnsPage from "@/features/returns/ReturnsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,7 +46,8 @@ const moduleRoutes = navigation
       item.path !== "/customers" &&
       item.path !== "/salesmen"&&
       item.path !== "/orders"&& 
-      item.path !== "/invoices"
+      item.path !== "/invoices"&& 
+      item.path !== "/returns"
   );
 
 export default function App() {
@@ -78,6 +80,7 @@ export default function App() {
 <Route path="salesmen" element={<SalesmenPage />} />
 <Route path="orders" element={<OrdersPage />} />
 <Route path="invoices" element={<InvoicesPage />} />
+<Route path="returns" element={<ReturnsPage />} />
 
             {moduleRoutes.map((item) => (
               <Route

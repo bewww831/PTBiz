@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     health,
     invoices,
     sales_orders,
+    sales_returns,
     salesmen,
     units,
 )
@@ -21,3 +22,4 @@ api_router.include_router(customers.router)
 api_router.include_router(salesmen.router)
 api_router.include_router(sales_orders.router)
 api_router.include_router(invoices.router)
+api_router.include_router(sales_returns.router)
