@@ -59,6 +59,7 @@ exports/
 backups/
 *.dump
 *.bak
+/backend/app/assets/company.json
 
 # Temporary files
 *.tmp
