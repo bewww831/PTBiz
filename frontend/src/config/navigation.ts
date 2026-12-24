@@ -9,11 +9,10 @@ import {
   Paintbrush,
   Users,
   Contact,
-  MapPin,
   ChartColumn,
   Percent,
   Settings,
-} from "lucide-react"
+} from "lucide-react";
 
 export const navigation = [
   {
@@ -23,8 +22,13 @@ export const navigation = [
       { title: "Sales Orders", path: "/orders", icon: ShoppingCart },
       { title: "Invoices", path: "/invoices", icon: FileText },
       { title: "Returns", path: "/returns", icon: RotateCcw },
+      { title: "Receivables", path: "/receivables", icon: Clock },
       { title: "Payments", path: "/payments", icon: Wallet },
-      { title: "Outstanding", path: "/outstanding", icon: Clock },
+      {
+  title: "Billing Statements",
+  path: "/billing-statements",
+  icon: FileText,
+},
     ],
   },
   {
@@ -34,7 +38,6 @@ export const navigation = [
       { title: "Services", path: "/services", icon: Paintbrush },
       { title: "Customers", path: "/customers", icon: Users },
       { title: "Salesmen", path: "/salesmen", icon: Contact },
-      { title: "Territories", path: "/territories", icon: MapPin },
     ],
   },
   {
@@ -45,4 +48,4 @@ export const navigation = [
       { title: "Settings", path: "/settings", icon: Settings },
     ],
   },
-]
+];

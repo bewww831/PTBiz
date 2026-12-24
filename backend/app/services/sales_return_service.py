@@ -28,6 +28,8 @@ from app.schemas.sales_return import (
     SalesReturnRead,
 )
 from app.services.document_number_service import next_document_number
+from app.services.receivable_calculation import validate_additional_return
+from app.services.receivable_service import get_invoice_balance
 from app.services.return_calculation import ReturnLineInput, calculate_return
 
 ZERO = Decimal("0.00")
@@ -229,6 +231,13 @@ def _preview(
             )
         )
     calculated = calculate_return(inputs)
+    # _invoice acquired the same invoice row lock used by payment creation.
+    # Recheck during confirmation as well as preview to prevent an overcredit.
+    balance = get_invoice_balance(db, invoice.id)
+    try:
+        validate_additional_return(balance, calculated.total_amount)
+    except ValueError as exc:
+        raise ConflictError(str(exc)) from exc
     items = []
     for index, line in enumerate(calculated.lines, start=1):
         values = asdict(line)

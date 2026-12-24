@@ -79,7 +79,10 @@ function ReturnDetail({ id, onBack, onAnother }: { id: string; onBack: () => voi
     try {
       const result = await cancelSalesReturn(id, reason.trim());
       qc.setQueryData(["sales-returns", "detail", id], result);
-      await qc.invalidateQueries({ queryKey: ["sales-returns"] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["sales-returns"] }),
+        qc.invalidateQueries({ queryKey: ["receivables"] }),
+      ]);
     } catch (err) {
       setError(getApiErrorMessage(err));
       void detail.refetch();

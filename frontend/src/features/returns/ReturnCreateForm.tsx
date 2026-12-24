@@ -108,7 +108,10 @@ export default function ReturnCreateForm({ invoiceId, onBack, onCreated }: {
       const result = await createSalesReturn(operation.payload);
       persist(invoiceId, null);
       setPending(null);
-      await qc.invalidateQueries({ queryKey: ["sales-returns"] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["sales-returns"] }),
+        qc.invalidateQueries({ queryKey: ["receivables"] }),
+      ]);
       onCreated(result.id);
     } catch (err) {
       setError(getApiErrorMessage(err));
