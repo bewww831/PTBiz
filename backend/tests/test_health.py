@@ -1,19 +1,12 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-client = TestClient(app)
-
-
-def test_root_endpoint():
-    response = client.get("/")
+def test_root_endpoint(authenticated_client):
+    response = authenticated_client.get("/")
 
     assert response.status_code == 200
     assert response.json()["message"] == "Welcome to PTBiz API"
 
 
-def test_health_endpoint():
-    response = client.get("/api/v1/health")
+def test_health_endpoint(authenticated_client):
+    response = authenticated_client.get("/api/v1/health")
 
     assert response.status_code == 200
 
@@ -23,14 +16,14 @@ def test_health_endpoint():
     assert data["application"] == "PTBiz API"
 
 
-def test_invalid_endpoint():
-    response = client.get("/invalid-endpoint")
+def test_invalid_endpoint(authenticated_client):
+    response = authenticated_client.get("/invalid-endpoint")
 
     assert response.status_code == 404
 
 
-def test_cors_configuration():
-    response = client.options(
+def test_cors_configuration(authenticated_client):
+    response = authenticated_client.options(
         "/api/v1/health",
         headers={
             "Origin": "http://localhost:5173",
@@ -42,8 +35,8 @@ def test_cors_configuration():
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
-def test_disallowed_cors_origin():
-    response = client.options(
+def test_disallowed_cors_origin(authenticated_client):
+    response = authenticated_client.options(
         "/api/v1/health",
         headers={
             "Origin": "https://untrusted.example",

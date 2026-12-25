@@ -5,7 +5,7 @@ together. Payments and billing statement balances are not commission bases.
 No ledger entries or salesman payment records are created.
 """
 
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -22,10 +22,6 @@ from app.models.sales import Invoice
 from app.models.sales_return import SalesReturn
 from app.schemas.commission import CommissionLine, CommissionReport
 from app.services.commission_calculation import calculate_commission
-from app.services.commission_report import (
-    build_commission_report,
-    validate_report_filters,
-)
 
 
 def commission_query(date_from: date, date_to: date, salesman_id: UUID | None = None):
@@ -100,7 +96,7 @@ def _line(row) -> CommissionLine:
             returned_total=Decimal(returned),
             returned_tax=Decimal(returned_tax),
             # Payment amounts do not affect net-sales commission.
-            paid_total=Decimal("0"),
+            paid_total=Decimal(0),
             commission_rate=invoice.commission_rate,
             invoice_status=invoice.status,
         )
@@ -137,25 +133,13 @@ def get_commission_report(
     skip: int = 0,
     limit: int = 100,
 ) -> CommissionReport:
-    """Current results, grouped by billing date (inclusive), not payment date.
+    from app.services.commission_ledger_service import ledger_report
 
-    The caller is responsible for ending its read transaction. The report
-    can change if a statement/return is cancelled or a return is issued.
-    """
-    validate_report_filters(date_from, date_to, skip, limit)
-    calculated_at = datetime.now(UTC)
-    rows = db.execute(commission_query(date_from, date_to, salesman_id))
-    try:
-        return build_commission_report(
-            (_line(row) for row in rows),
-            date_from=date_from,
-            date_to=date_to,
-            salesman_id=salesman_id,
-            calculated_at=calculated_at,
-            skip=skip,
-            limit=limit,
-        )
-    except ValueError as exc:
-        raise ConflictError(f"Invalid commission report: {exc}") from exc
-    finally:
-        rows.close()
+    return ledger_report(
+        db,
+        date_from=date_from,
+        date_to=date_to,
+        salesman_id=salesman_id,
+        skip=skip,
+        limit=limit,
+    )

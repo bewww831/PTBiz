@@ -14,12 +14,16 @@ export interface SalesmanCommissionSummary extends CommissionTotals {
 }
 
 export interface CommissionLine {
-  billing_statement_id: string;
-  billing_statement_number: string;
+  event_key: string;
+  event_type: string;
+  batch_number: string | null;
+  billing_statement_id: string | null;
+  billing_statement_number: string | null;
   billing_date: string;
   invoice_id: string;
   invoice_number: string;
   invoice_date: string;
+  customer_id: string | null;
   customer_code: string | null;
   customer_name: string;
   salesman_id: string;
@@ -38,7 +42,8 @@ export interface CommissionReport {
   date_to: string;
   salesman_id: string | null;
   calculated_at: string;
-  basis: "issued_billing_statement_net_sales_ex_vat";
+  basis: "permanent_invoice_ledger_ex_vat";
+  pending_legacy_count: number;
   totals: CommissionTotals;
   salesmen: SalesmanCommissionSummary[];
   lines: CommissionLine[];

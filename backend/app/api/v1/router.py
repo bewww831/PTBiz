@@ -3,10 +3,13 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     billing_batches,
     billing_statements,
+    business_reports,
     catalog_items,
     categories,
     commissions,
+    company_settings,
     customers,
+    dashboard,
     health,
     invoices,
     payments,
@@ -33,3 +36,6 @@ api_router.include_router(receivables.router)
 api_router.include_router(billing_statements.router)
 api_router.include_router(commissions.router)
 api_router.include_router(billing_batches.router)
+api_router.include_router(dashboard.router)
+api_router.include_router(business_reports.router)
+api_router.include_router(company_settings.router)

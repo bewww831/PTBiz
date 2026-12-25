@@ -56,13 +56,14 @@ def build_commission_report(
     totals = CommissionTotals()
     salesmen: dict[UUID, SalesmanCommissionSummary] = {}
     page: list[CommissionLine] = []
-    seen: set[UUID] = set()
+    seen: set[str | UUID] = set()
     with localcontext() as ctx:
         ctx.prec = 60
         for line in lines:
-            if line.invoice_id in seen:
+            identity = line.event_key or line.invoice_id
+            if identity in seen:
                 raise ValueError("Invoice appears more than once in commission report")
-            seen.add(line.invoice_id)
+            seen.add(identity)
             if not date_from <= line.billing_date <= date_to:
                 raise ValueError("Commission line outside billing date range")
             if salesman_id is not None and line.salesman_id != salesman_id:

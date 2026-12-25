@@ -1,0 +1,61 @@
+name: ptbiz-phase131
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ptbiz_stage131
+      POSTGRES_USER: ptbiz_stage131
+      POSTGRES_PASSWORD: ${PTBIZ_STAGE_PASSWORD:?Run prepare.py first}
+    volumes:
+      - stage_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ptbiz_stage131 -d ptbiz_stage131"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ptbiz_stage131:${PTBIZ_STAGE_PASSWORD:?Run prepare.py first}@postgres:5432/ptbiz_stage131
+      ENVIRONMENT: staging
+      PTBIZ_AUTH_MODE: production
+      PTBIZ_PUBLIC_ORIGIN: https://ptbiz.test
+      PTBIZ_PROXY_SECRET: ${PTBIZ_STAGE_PROXY_SECRET:?Run prepare.py first}
+      PTBIZ_ENABLE_COMPANY_SETTINGS: "1"
+      CORS_ORIGINS: '["https://ptbiz.test"]'
+      TZ: Asia/Bangkok
+    ports:
+      - "127.0.0.1:443:443"
+    volumes:
+      - stage_assets:/app/app/assets
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  gateway:
+    build:
+      context: ./frontend
+    network_mode: "service:backend"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+    environment:
+      PTBIZ_PROXY_SECRET: ${PTBIZ_STAGE_PROXY_SECRET:?Run prepare.py first}
+    volumes:
+      - stage_caddy_data:/data
+      - stage_caddy_config:/config
+volumes:
+  stage_db:
+  stage_assets:
+  stage_caddy_data:
+  stage_caddy_config:

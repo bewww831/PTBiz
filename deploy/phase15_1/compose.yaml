@@ -1,0 +1,62 @@
+name: ptbiz-production
+services:
+  postgres:
+    image: ptbiz/postgres:r15-1
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ptbiz_live
+      POSTGRES_USER: ptbiz_live
+      POSTGRES_PASSWORD: ${PTBIZ_LIVE_PASSWORD:?Initialize on the server first}
+    volumes:
+      - live_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ptbiz_live -d ptbiz_live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    image: ptbiz/backend:r15-1
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ptbiz_live:${PTBIZ_LIVE_PASSWORD:?Initialize on the server first}@postgres:5432/ptbiz_live
+      ENVIRONMENT: production
+      PTBIZ_AUTH_MODE: production
+      PTBIZ_PUBLIC_ORIGIN: https://ptbiz.office.test
+      PTBIZ_PROXY_SECRET: ${PTBIZ_LIVE_PROXY_SECRET:?Initialize on the server first}
+      PTBIZ_ENABLE_COMPANY_SETTINGS: "1"
+      CORS_ORIGINS: '["https://ptbiz.office.test"]'
+      TZ: Asia/Bangkok
+    ports:
+      - "127.0.0.1:443:443"
+    volumes:
+      - live_assets:/app/app/assets
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  gateway:
+    image: ptbiz/gateway:r15-1
+    pull_policy: never
+    network_mode: "service:backend"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+    environment:
+      PTBIZ_PROXY_SECRET: ${PTBIZ_LIVE_PROXY_SECRET:?Initialize on the server first}
+    volumes:
+      - live_caddy_data:/data
+      - live_caddy_config:/config
+volumes:
+  live_db:
+  live_assets:
+  live_caddy_data:
+  live_caddy_config:

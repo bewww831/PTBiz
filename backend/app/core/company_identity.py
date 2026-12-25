@@ -4,6 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.core.invoice_print_settings import InvoicePrintSettings
+
 COMPANY_FILE = Path(__file__).resolve().parents[1] / "assets" / "company.json"
 
 
@@ -15,6 +17,7 @@ class CompanyIdentity(BaseModel):
     tax_id: str | None = Field(default=None, max_length=20)
     phone: str | None = Field(default=None, max_length=50)
     fax: str | None = Field(default=None, max_length=50)
+    invoice_print: InvoicePrintSettings | None = None
 
 
 def get_company_snapshot() -> dict:

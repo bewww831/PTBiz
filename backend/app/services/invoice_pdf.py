@@ -7,6 +7,9 @@ from pathlib import Path
 from threading import BoundedSemaphore
 from typing import TYPE_CHECKING, Literal
 
+from app.core.invoice_logo_snapshot import saved_logo_html
+from app.core.invoice_print_settings import invoice_print_settings
+
 if TYPE_CHECKING:
     from app.schemas.sales import InvoiceFullRead
 
@@ -213,6 +216,8 @@ def _total(label: str, amount: Decimal, final: bool = False) -> str:
 
 def _copy_html(invoice: "InvoiceFullRead", title: str, logo: str) -> str:
     company = invoice.company_snapshot
+    print_settings = invoice_print_settings(company)
+    title = _e(title)
     customer = invoice.customer_snapshot
     salesman = invoice.salesman_snapshot or {}
     name = company.get("name_th") or company.get("name")
@@ -289,9 +294,13 @@ def _copy_html(invoice: "InvoiceFullRead", title: str, logo: str) -> str:
         long_note = f'<div class="long-note">{notes}</div>'
         notes = "<strong>หมายเหตุ</strong> ดูข้อความด้านบน"
     signatures = "".join(
-        f'<div class="signature"><div class="line">{label}</div>'
+        f'<div class="signature"><div class="line">{_e(label)}</div>'
         "<small>วันที่ ____ / ____ / ____</small></div>"
-        for label in ("ผู้รับสินค้า", "ผู้ส่งสินค้า", "ผู้มีอำนาจลงนาม")
+        for label in (
+            print_settings.receiver,
+            print_settings.delivery_person,
+            print_settings.authorized,
+        )
     )
     ref = _e(invoice.invoice_number)
     # Repeat copy title and invoice number on the table header on continuation pages.
@@ -328,8 +337,12 @@ def _copy_html(invoice: "InvoiceFullRead", title: str, logo: str) -> str:
 def build_invoice_html(invoice: "InvoiceFullRead", copy: CopyKind = "all") -> str:
     if copy != "all" and copy not in COPY_TITLES:
         raise ValueError("Invalid invoice copy")
-    titles = COPY_TITLES.values() if copy == "all" else (COPY_TITLES[copy],)
-    logo = _logo()
+    settings = invoice_print_settings(invoice.company_snapshot)
+    keys = settings.enabled_copies if copy == "all" else [copy]
+    titles = [getattr(settings, key) for key in keys]
+    logo = saved_logo_html(invoice.company_snapshot)
+    if logo is None:
+        logo = _logo()
     parts = "".join(_copy_html(invoice, title, logo) for title in titles)
     return (
         '<!doctype html><html lang="th"><head><meta charset="utf-8">'

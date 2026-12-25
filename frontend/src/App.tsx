@@ -1,3 +1,4 @@
+import AuthGate from "@/features/auth/AuthGate";
 import {
   BrowserRouter,
   Navigate,
@@ -16,7 +17,7 @@ import NotFoundPage from "@/components/shared/NotFoundPage";
 
 import DashboardPage from "@/features/dashboard/DashboardPage";
 import ProductsPage from "@/features/products/ProductsPage";
-import CatalogueSettingsPage from "@/features/settings/CatalogueSettingsPage";
+import SettingsPage from "@/features/settings/SettingsPage";
 import ServicesPage from "@/features/services/ServicesPage";
 import CustomersPage from "@/features/customers/CustomersPage";
 import SalesmenPage from "@/features/salesmen/SalesmenPage";
@@ -27,6 +28,7 @@ import ReceivablesPage from "@/features/receivables/ReceivablesPage";
 import PaymentsPage from "@/features/payments/PaymentsPage";
 import BillingStatementsPage from "@/features/billing/BillingStatementsPage";
 import CommissionsPage from "@/features/commissions/CommissionsPage";
+import ReportsPage from "@/features/reports/ReportsPage";
 import { navigation } from "@/config/navigation";
 
 const queryClient = new QueryClient({
@@ -53,13 +55,14 @@ const implementedRoutes = new Set([
   "/payments",
   "/billing-statements",
   "/commissions",
+  "/reports",
 ]);
 
 const moduleRoutes = navigation
   .flatMap((group) => group.items)
   .filter((item) => !implementedRoutes.has(item.path));
 
-export default function App() {
+function BusinessApp() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -76,9 +79,9 @@ export default function App() {
             />
 
             <Route
-              path="settings"
-              element={<CatalogueSettingsPage />}
-            />
+  path="settings"
+  element={<SettingsPage />}
+/>
 
             <Route
               path="services"
@@ -135,6 +138,8 @@ export default function App() {
   element={<CommissionsPage />}
 />
 
+<Route path="reports" element={<ReportsPage />} />
+
             {moduleRoutes.map((item) => (
               <Route
                 key={item.path}
@@ -154,4 +159,10 @@ export default function App() {
       </BrowserRouter>
     </QueryClientProvider>
   );
+}
+
+function clearBusinessCache() { queryClient.clear(); }
+
+export default function App() {
+  return <AuthGate onSessionEnd={clearBusinessCache}><BusinessApp /></AuthGate>;
 }

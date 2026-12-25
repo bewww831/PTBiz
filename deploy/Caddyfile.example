@@ -1,0 +1,22 @@
+# Caddy runs on the same host as Uvicorn; never expose port 8000 publicly.
+# PTBIZ_DOMAIN is the real DNS name, without https://; see deployment guide.
+{$PTBIZ_DOMAIN} {
+    encode gzip
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        Strict-Transport-Security "max-age=31536000"
+    }
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-PTBiz-Proxy-Secret {$PTBIZ_PROXY_SECRET}
+            header_up X-Forwarded-Proto https
+        }
+    }
+    handle {
+        root * /srv/ptbiz/frontend/dist
+        try_files {path} /index.html
+        file_server
+    }
+}

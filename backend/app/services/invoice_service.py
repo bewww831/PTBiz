@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.company_identity import get_company_snapshot
 from app.core.exceptions import ConflictError, NotFoundError
+from app.core.invoice_logo_snapshot import capture_invoice_logo
 from app.models.customer import Customer
 from app.models.sales import Invoice, InvoiceItem, SalesOrder, SalesOrderItem
 from app.models.salesman import Salesman
@@ -177,7 +178,7 @@ def issue_invoice(db: Session, order_id: UUID, data: InvoiceIssue) -> InvoiceFul
             salesman = db.get(Salesman, order.salesman_id)
             if salesman is None or not salesman.is_active:
                 raise ValueError("The selected salesman must be active")
-        company = get_company_snapshot()
+        company = capture_invoice_logo(get_company_snapshot())
         rows = list(
             db.scalars(
                 select(SalesOrderItem)

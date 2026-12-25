@@ -1,10 +1,6 @@
-from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.db.session import engine
-from app.main import app
-
-client = TestClient(app)
 
 
 def test_database_connection():
@@ -14,8 +10,8 @@ def test_database_connection():
         assert result.scalar_one() == 1
 
 
-def test_database_readiness_endpoint():
-    response = client.get("/api/v1/health/ready")
+def test_database_readiness_endpoint(authenticated_client):
+    response = authenticated_client.get("/api/v1/health/ready")
 
     assert response.status_code == 200
     assert response.json() == {

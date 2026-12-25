@@ -101,10 +101,10 @@ export default function InvoicePdfActions({
             onChange={event => setCopy(event.target.value as CopyKind)}
             className="min-h-9 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
           >
-            <option value="all">All three copies</option>
-            <option value="delivery">ใบส่งของ</option>
-            <option value="reserve">ใบส่งของ(สำรอง)</option>
-            <option value="accounting">ใบบัญชี</option>
+            <option value="all">Saved copy set</option>
+            <option value="delivery">Delivery copy</option>
+            <option value="reserve">Reserve copy</option>
+            <option value="accounting">Accounting copy</option>
           </select>
         </label>
         <Button

@@ -75,12 +75,16 @@ def _validate_complete(report: CommissionReport) -> None:
                 raise ValueError("Commission report salesman totals do not reconcile")
         if sum(row.invoice_count for row in report.salesmen) != len(report.lines):
             raise ValueError("Commission report invoice counts do not reconcile")
-        if len({row.invoice_id for row in report.lines}) != len(report.lines):
+        if len({row.event_key or row.invoice_id for row in report.lines}) != len(
+            report.lines
+        ):
             raise ValueError("Commission report contains duplicate invoices")
 
 
 def build_commission_html(report: CommissionReport, company: dict) -> str:
     _validate_complete(report)
+    if report.basis == "permanent_invoice_ledger_ex_vat":
+        return build_ledger_html(report, company)
     company_text = "\n".join(
         _e(value)
         for value in (
@@ -246,3 +250,102 @@ def render_commission_pdf(
         ) from exc
     finally:
         PDF_SLOTS.release()
+
+
+def build_ledger_html(report: CommissionReport, company: dict) -> str:
+    """All-salesman overview then one new page per salesman, repeating headers."""
+    labels = {
+        "sale": "ขาย",
+        "legacy": "ยอดยกมา",
+        "return": "คืนสินค้า",
+        "return_cancel": "ยกเลิกคืนสินค้า",
+        "invoice_cancel": "ยกเลิกใบส่งของ",
+    }
+    title = _e(company.get("name_th") or company.get("name"))
+    period = f"{_date(report.date_from)} - {_date(report.date_to)}"
+    notice = (
+        "ยอดขายสุทธิไม่รวม VAT หลังส่วนลดและคืนสินค้า ไม่ขึ้นกับการรับชำระเงิน · ไม่ใช่หลักฐานการจ่าย"
+    )
+    warning = (
+        f'<p class="notice">ยังไม่ตรวจสอบยอดยกมา {report.pending_legacy_count} ใบส่งของ '
+        "ไม่รวมในรายงานนี้</p>"
+        if report.pending_legacy_count
+        else ""
+    )
+
+    def heading(scope):
+        return (
+            f'<div class="header"><div>{_logo()}</div><div class="company">'
+            f"<strong>{title}</strong>{_e(company.get('address') or '')}</div>"
+            f'<div class="doc-heading">{TITLE}</div></div>'
+            f'<div class="meta"><strong>{_e(scope)}</strong><br>'
+            f"ช่วงวันที่บันทึก: {period}</div>"
+            f'<p class="notice">{notice}</p>{warning}'
+        )
+
+    def total(net, commission):
+        return (
+            f'<p class="words-box">ยอดสุทธิ {_money(net)} บาท · '
+            f"ค่าคอมมิชชั่น {_money(commission)} บาท</p>"
+        )
+
+    sections = []
+    if report.salesman_id is None:
+        rows = "".join(
+            f"<tr><td>{_e(s.salesman_name)}</td><td>{_e(s.salesman_region or '')}</td>"
+            f'<td class="num">{s.invoice_count}</td>'
+            f'<td class="num">{_money(s.net_sales_ex_vat)}</td>'
+            f'<td class="num">{_money(s.commission_amount)}</td></tr>'
+            for s in report.salesmen
+        )
+        sections.append(
+            heading("สรุปผู้บริหาร — พนักงานขายทั้งหมด")
+            + '<table class="items"><thead><tr><th>พนักงานขาย</th><th>เขต</th>'
+            "<th>จำนวนรายการ</th><th>ยอดสุทธิ</th><th>ค่าคอมมิชชั่น</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+            + total(report.totals.net_sales_ex_vat, report.totals.commission_amount)
+        )
+    for salesman in report.salesmen:
+        lines = sorted(
+            (x for x in report.lines if x.salesman_id == salesman.salesman_id),
+            key=lambda x: (
+                x.batch_number or "",
+                x.customer_code or "",
+                x.customer_name,
+                x.invoice_number,
+                x.billing_date,
+                x.event_key or "",
+            ),
+        )
+        rows = "".join(
+            f"<tr><td>{_e(x.batch_number or 'ไม่อยู่ในชุดวางบิล')}</td>"
+            f"<td>{_e(x.customer_code or '')} {_e(x.customer_name)}</td>"
+            f"<td>{_e(x.invoice_number)}</td><td>{_date(x.billing_date)}</td>"
+            f"<td>{_e(labels.get(x.event_type, x.event_type))}</td>"
+            f'<td class="num">{_money(x.net_sales_ex_vat)}</td>'
+            f'<td class="num">{_rate(x.commission_rate)}%</td>'
+            f'<td class="num">{_money(x.commission_amount)}</td></tr>'
+            for x in lines
+        )
+        sections.append(
+            heading(salesman.salesman_name)
+            + '<table class="items"><thead><tr><th>ชุดวางบิลแรก</th>'
+            "<th>ลูกค้า</th><th>ใบส่งของ</th>"
+            "<th>วันที่บันทึก</th><th>ประเภท</th><th>ยอดสุทธิ</th><th>อัตรา</th>"
+            "<th>ค่าคอมมิชชั่น</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+            + total(salesman.net_sales_ex_vat, salesman.commission_amount)
+        )
+    if not sections:
+        sections.append(heading("ไม่มีรายการ") + total(Decimal(0), Decimal(0)))
+    body = "".join(
+        f'<section class="ledger-section">{section}</section>' for section in sections
+    )
+    return (
+        '<!doctype html><html lang="th"><head><meta charset="utf-8">'
+        f"<title>{TITLE}</title>"
+        f"<style>{_fonts()}{CSS}{EXTRA_CSS}"
+        ".ledger-section + .ledger-section {break-before: page;} "
+        "thead {display: table-header-group;} tr {break-inside: avoid;}</style></head>"
+        f"<body>{body}</body></html>"
+    )

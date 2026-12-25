@@ -54,7 +54,7 @@ export default function CommissionPdfActions({
     try {
       const response = await api.get<Blob>(
         "/commissions/report/pdf",
-        { params: { date_from: dateFrom, date_to: dateTo, salesman_id: salesmanId }, responseType: "blob", timeout: 90_000 },
+        { params: { date_from: dateFrom, date_to: dateTo, salesman_id: salesmanId }, responseType: "blob", timeout: 180_000 },
       );
       if (!response.data.type.includes("application/pdf")) {
         throw new Error("The server did not return a PDF.");

@@ -49,3 +49,8 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+
+from app.core.auth_integration import install_auth  # noqa: E402
+
+install_auth(app)

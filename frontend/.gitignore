@@ -22,3 +22,32 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Desktop dependencies and generated installers
+/desktop/node_modules/
+/desktop/dist/
+/desktop/installer/*.exe
+/desktop/branding/ptbiz.ico
+
+# Private environment configuration
+.env
+.env.*
+!.env.example
+
+# Private company assets
+/backend/app/assets/company.json
+/backend/app/assets/company-logo.png
+
+# Deployment archives and certificates
+*.tar
+*.dump
+*.backup
+*.crt
+*.key
+*.pfx
+
+# Generated files
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
